@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parkın Gerçek Yeşili ve Suya İhtiyacı</title>
+<style>
+:root{--bg:#f6f7f4;--ink:#1d2a22;--mute:#5b675f;--card:#fff;--line:#dfe4dc;--veg:#3f8f4f;--water:#3a7fc1;--hard:#8d8d8d;--gap:#d9b44a;--accent:#2f6b3d}
+@media(prefers-color-scheme:dark){:root{--bg:#141a16;--ink:#e8efe9;--mute:#a3b0a7;--card:#1c241f;--line:#2e3a32;--veg:#5fb274;--water:#5b9fe0;--hard:#9a9a9a;--gap:#d9b44a;--accent:#7fcf92}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;line-height:1.2;margin:.2em 0 .3em}
+h2{font-size:1.2rem;margin:1.6em 0 .6em}
+.lead{color:var(--mute);max-width:62ch}
+.draft{background:#fff4d6;color:#5c4500;border:1px solid #e6cf86;border-radius:10px;padding:10px 14px;font-size:.92rem;margin:14px 0}
+@media(prefers-color-scheme:dark){.draft{background:#3a3115;color:#f0dfa0;border-color:#6b5a1e}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 2px;font-size:1.05rem}
+.sub{color:var(--mute);font-size:.85rem;margin-bottom:10px}
+.bar{display:flex;height:30px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.82rem;margin:8px 0;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.big{font-size:2rem;font-weight:700;color:var(--accent);line-height:1.1}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;padding:3px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border:0}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:700px){.ctl{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:.95rem}
+label output{float:right;color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.hint{font-size:.8rem;color:var(--mute)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.res{grid-template-columns:1fr}}
+.cmp{margin-top:10px}
+.cmp .l{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute)}
+.cmp .t{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:2px 0 6px}
+.cmp .t b{display:block;height:100%;border-radius:6px}
+.note{font-size:.88rem;color:var(--mute)}
+ul.n{padding-left:1.1em;margin:.4em 0}
+ul.n li{margin:.25em 0}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.92rem}
+footer{margin-top:28px;font-size:.82rem;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Parkın gerçek yeşili ve suya ihtiyacı</h1>
+<p class="lead">Park sınırının tamamı yeşil değildir: içinde yol, bina ve havuz da vardır. Konya Millet Bahçesi ile Türkistan Jibek Joly parkında yeşil kısmı uydu görüntüsünden QGIS ile elle ölçtük, sonra bu yeşil kısmın yaklaşık ne kadar su istediğini hesapladık.</p>
+<div class="draft"><b>Taslak değerler.</b> Konya değerleri kesinleşti; Jibek Joly'de yol katmanı henüz eklenmedi, değerler ön değerdir. Rakamlar öğrencilerin çalışması bitince güncellenecek.</div>
+
+<h2>1. Park içinde ne var?</h2>
+<div class="grid" id="parks"></div>
+
+<h2>2. Yılda ne kadar su ister? (tahmin)</h2>
+<div class="card">
+  <div class="ctl">
+    <div>
+      <label for="eto">Yıllık buharlaşma (ETo) <output id="etoO"></output></label>
+      <input id="eto" type="range" min="900" max="1500" step="10" value="1200">
+      <div class="hint">Konya Ovası için literatürde yaklaşık 1036–1312 mm bildirilmiştir.</div>
+    </div>
+    <div>
+      <label for="kc">Bitki katsayısı (Kc) <output id="kcO"></output></label>
+      <input id="kc" type="range" min="0.5" max="1.0" step="0.05" value="0.8">
+      <div class="hint">Çim için aylık değerler yaklaşık 0,6–1,0 arasındadır.</div>
+    </div>
+  </div>
+  <div class="chk"><input type="checkbox" id="rainOn"><label for="rainOn" style="font-weight:400">Yağışı düş</label>
+    <span class="hint">Konya için yaklaşık 321 mm. Türkistan için yağış değeri henüz kaynaklı değil, bu yüzden Jibek Joly'de yağış düşülmez.</span></div>
+  <div class="res" id="res"></div>
+  <p class="note">Formül: sulama ihtiyacı (m³/yıl) = alan (m²) × ETo (mm) × Kc ÷ 1000. Kıyas için bir olimpik yüzme havuzu yaklaşık 2.500 m³'tür.</p>
+</div>
+
+<h2>3. Bu sayfa neyi göstermez?</h2>
+<div class="card"><ul class="n">
+<li>Sıcaklık, serinleme etkisi ya da iklim değişikliği ölçülmemiştir.</li>
+<li>Sulama miktarı ölçüm değil, senaryolarla yapılmış bir tahmindir. Ağaç ve çalılar için Kc çimden farklı olabilir; sulama sisteminin verimi ve su kaybı hesaba katılmamıştır.</li>
+<li>İki park bir vaka çalışmasıdır; sonuçlar başka parklara genellenemez.</li>
+<li>Türkistan için ETo ve yağış değerleri henüz yerel bir kaynaktan alınmamıştır; kaydırıcıdaki değer bir senaryodur.</li>
+</ul></div>
+
+<footer>
+<b>Yöntem:</b> park sınırı ve yüzeyler QGIS'te Google Satellite altlığı üzerinde elle sayısallaştırıldı (görüntü tarihleri: Konya 12.07.2026, Jibek Joly 21.08.2026); alanlar WGS 84 elipsoidinde hesaplandı. Doğrulama: her parkta 20 rastgele noktanın bağımsız gözlemciyle etiketlenmesi (yapılacak).<br>
+<b>Kaynaklar:</b> Yamaç, S. S. (2018), SDÜ Ziraat Fakültesi Dergisi, özel sayı, 160–165 (ETo); Kaya ve Aladağ (2009), Selçuk Üniv. Sosyal Bilimler Enstitüsü Dergisi 22 (yağış); Allen vd. (1998), FAO Irrigation and Drainage Paper 56 ve UC ANR çim Kc tablosu (Kc). Kaynak ayrıntıları raporda doğrulanacaktır.
+</footer>
+</main>
+<script>
+const parks=[
+ {ad:"Konya Millet Bahçesi",yer:"Konya, Türkiye",tarih:"Görüntü: 12 Temmuz 2026",sinir:77327.21,su:5270.56,sert:19104.54,bitki:52952.11,yagis:321,not:"Sınıf alanları toplamı sınır alanına eşittir."},
+ {ad:"Jibek Joly",yer:"Türkistan, Kazakistan",tarih:"Görüntü: 21 Ağustos 2026",sinir:268807,su:4566.2,sert:53208.2,bitki:211032.6,yagis:0,not:"Yol katmanı eklenince bitki alanı güncellenecek."}
+];
+const nf=(x,d=0)=>x.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const C={bitki:"var(--veg)",su:"var(--water)",sert:"var(--hard)",bos:"var(--gap)"};
+const el=id=>document.getElementById(id);
+function renderParks(){
+ el("parks").innerHTML=parks.map(p=>{
+  const bos=Math.max(0,p.sinir-p.su-p.sert-p.bitki);
+  const pc=v=>(v/p.sinir*100);
+  p.gyo=p.bitki/p.sinir*100;
+  const seg=(v,c,t)=>v>0.5?`<span style="width:${pc(v)}%;background:${c}" title="${t}"></span>`:"";
+  return `<div class="card"><h3>${p.ad}</h3><div class="sub">${p.yer} · ${p.tarih}</div>
+  <div class="big">%${nf(p.gyo,1)}</div><div class="sub">Gerçek Yeşil Oranı (bitki alanı ÷ park alanı)</div>
+  <div class="bar">${seg(p.bitki,C.bitki,"Bitki")}${seg(p.su,C.su,"Su")}${seg(p.sert,C.sert,"Sert yüzey")}${seg(bos,C.bos,"Açıklanacak fark")}</div>
+  <div class="legend"><span><i style="background:${C.bitki}"></i>Bitki</span><span><i style="background:${C.su}"></i>Su</span><span><i style="background:${C.sert}"></i>Sert yüzey ve yapı</span>${bos>0.5?`<span><i style="background:${C.bos}"></i>Açıklanacak fark</span>`:""}</div>
+  <div class="row"><span>Park sınırı</span><b>${nf(p.sinir,0)} m²</b></div>
+  <div class="row"><span>Bitki</span><b>${nf(p.bitki,0)} m²</b></div>
+  <div class="row"><span>Su</span><b>${nf(p.su,0)} m²</b></div>
+  <div class="row"><span>Sert yüzey ve yapı</span><b>${nf(p.sert,0)} m²</b></div>
+  ${bos>0.5?`<div class="row"><span>Açıklanacak fark</span><b>${nf(bos,0)} m²</b></div>`:""}
+  <div class="hint" style="margin-top:6px">${p.not}</div></div>`}).join("");
+}
+function renderRes(){
+ const eto=+el("eto").value,kc=+el("kc").value,rain=el("rainOn").checked;
+ el("etoO").textContent=nf(eto)+" mm";el("kcO").textContent=nf(kc,2);
+ const rows=parks.map(p=>{
+  const net=Math.max(0,eto*kc-(rain?p.yagis:0));
+  const bit=p.bitki*net/1000,sin=p.sinir*net/1000;
+  return {p,bit,sin,fark:(sin/bit-1)*100,pool:bit/2500};
+ });
+ const mx=Math.max(...rows.map(r=>r.sin));
+ el("res").innerHTML=rows.map(r=>`<div class="card"><h3>${r.p.ad}</h3>
+  <div class="big">${nf(r.bit)} m³/yıl</div><div class="sub">Gerçek bitki alanına göre · yaklaşık ${nf(r.pool,1)} olimpik havuz</div>
+  <div class="cmp"><div class="l"><span>Bitki alanı esas alınırsa</span><span>${nf(r.bit)}</span></div><div class="t"><b style="width:${r.bit/mx*100}%;background:var(--veg)"></b></div>
+  <div class="l"><span>Park sınırı esas alınırsa</span><span>${nf(r.sin)}</span></div><div class="t"><b style="width:${r.sin/mx*100}%;background:var(--hard)"></b></div></div>
+  <div class="note">Park sınırının tamamını sulanıyormuş gibi saymak tahmini <b>%${nf(r.fark,0)}</b> fazla gösterir.</div></div>`).join("");
+}
+["eto","kc","rainOn"].forEach(i=>el(i).addEventListener("input",renderRes));
+renderParks();renderRes();
+</script>
+</body>
+</html>
